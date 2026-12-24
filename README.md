@@ -99,7 +99,8 @@ DuckDNS/Tailscale: siehe **[NUC.md](NUC.md)**. Die Installationskarte erstellt
 | `DEBRA_SICHERUNG_BEFEHL` | –             | Programm, das nach jeder neuen Sicherung mit dem Sicherungsordner aufgerufen wird (Kopie an einen zweiten Ort) |
 
 ### Verschlüsselte Kopie auf OneDrive (`pi/sicherung-extern.sh`)
-Aktiv, sobald `data/sicherung-schluessel.txt` existiert und rclone ein Remote `onedrive:` hat. Die Kopien
+Aktiv, sobald `data/sicherung-schluessel.txt` existiert und rclone ein Remote `onedrive:` hat.
+Benötigt ein aktuelles rclone unter `~/.local/share/tsst/bin/rclone` (die Debian-Version 1.60 lädt nur leere Dateien hoch). Die Kopien
 liegen verschlüsselt unter `onedrive:TSST-Sicherung` und werden dort nie automatisch gelöscht. **Den Schlüssel
 zusätzlich ausserhalb des Servers aufbewahren**, ohne ihn sind die Kopien nicht lesbar.
 ```bash
