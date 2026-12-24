@@ -112,7 +112,11 @@
       Vor jedem Import wird automatisch eine Kopie neben der Datenbank abgelegt (<span class="mono">…sqlite3.vor-…bak</span>).<br>
       {% if auto_sicherung %}Automatische Sicherung alle {{ auto_sicherung }} Minuten (nur bei Änderungen) nach
       <span class="mono">{{ sicherungs_ordner }}</span>.{% else %}Automatische Sicherung ist ausgeschaltet
-      (<span class="mono">DEBRA_SICHERUNG_MINUTEN=0</span>).{% endif %}</p>
+      (<span class="mono">DEBRA_SICHERUNG_MINUTEN=0</span>).{% endif %}
+      {% if extern %}<br>Kopie an den zweiten Ort:
+      {% if extern.ok %}zuletzt erfolgreich am {{ extern.zeit }}.
+      {% elif extern.ok is none %}läuft beim nächsten Durchlauf.
+      {% else %}<strong>fehlgeschlagen am {{ extern.zeit }}</strong> ({{ extern.fehler }}). Wird automatisch wiederholt.{% endif %}{% endif %}</p>
   </div>
 </section>
 

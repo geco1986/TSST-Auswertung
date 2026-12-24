@@ -17,4 +17,9 @@ export DEBRA_URL_PREFIX="${DEBRA_URL_PREFIX:-/tsst}"
 export HOST="${HOST:-0.0.0.0}"
 export PORT="${PORT:-5000}"
 
+# Verschlüsselte Kopie der Sicherungen auf OneDrive, sobald ein Schlüssel hinterlegt ist
+if [ -s data/sicherung-schluessel.txt ]; then
+  export DEBRA_SICHERUNG_BEFEHL="${DEBRA_SICHERUNG_BEFEHL:-$PWD/pi/sicherung-extern.sh}"
+fi
+
 exec .venv/bin/python serve.py

@@ -3,6 +3,8 @@
 Alle wesentlichen Änderungen an DEBRA-Web.
 
 ## [Unveröffentlicht]
+- Datensicherung: neue Sicherungen werden auf Wunsch an einen zweiten Ort kopiert (`DEBRA_SICHERUNG_BEFEHL`),
+  auf dem Pi verschlüsselt nach OneDrive (`pi/sicherung-extern.sh`). Stand unter Einstellungen → Allgemein.
 - Intel NUC als eigenständiger Wettkampf-Server (`nuc/`, Anleitung `NUC.md`): Installationskarte
   per Skript (Ubuntu Server 24.04 autoinstall auf die interne Disk), DHCP-Server im Kabelnetz
   (ohne Passwort), Zugriff über WLAN/Internet nur mit Passwort (Caddy), DuckDNS-Updater und

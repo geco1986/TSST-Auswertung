@@ -96,6 +96,16 @@ DuckDNS/Tailscale: siehe **[NUC.md](NUC.md)**. Die Installationskarte erstellt
 | `HOST` / `PORT` | `0.0.0.0` / `5000`     | Bind-Adresse/Port |
 | `DEBRA_SICHERUNG_MINUTEN` | `15`         | Automatische Sicherung nach `sicherungen/` neben der DB (nur bei Änderungen), `0` = aus |
 | `DEBRA_SICHERUNG_BEHALTEN` | `200`       | So viele automatische Sicherungen bleiben erhalten |
+| `DEBRA_SICHERUNG_BEFEHL` | –             | Programm, das nach jeder neuen Sicherung mit dem Sicherungsordner aufgerufen wird (Kopie an einen zweiten Ort) |
+
+### Verschlüsselte Kopie auf OneDrive (`pi/sicherung-extern.sh`)
+Aktiv, sobald `data/sicherung-schluessel.txt` existiert und rclone ein Remote `onedrive:` hat. Die Kopien
+liegen verschlüsselt unter `onedrive:TSST-Sicherung` und werden dort nie automatisch gelöscht. **Den Schlüssel
+zusätzlich ausserhalb des Servers aufbewahren**, ohne ihn sind die Kopien nicht lesbar.
+```bash
+pi/sicherung-extern.sh liste                 # vorhandene Kopien
+pi/sicherung-extern.sh holen <datei> <ordner>  # Kopie entschlüsselt zurückholen
+```
 
 ## Rollen und Anmeldung
 - **Eingeber**: Resultate und Teilnehmende erfassen. Optional mit gemeinsamer PIN.

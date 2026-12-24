@@ -2083,7 +2083,8 @@ def einstellungen():
                            chef_gesetzt=bool(get_setting("chef_passwort")),
                            pin_gesetzt=bool(get_setting("eingeber_pin")),
                            auto_sicherung=sicherung.intervall_minuten(),
-                           sicherungs_ordner=sicherung.ordner())
+                           sicherungs_ordner=sicherung.ordner(),
+                           extern=sicherung.extern_status())
 
 
 @app.route("/einstellungen/<art>", methods=["GET", "POST"])

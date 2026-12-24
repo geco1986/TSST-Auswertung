@@ -11,6 +11,7 @@ Konfiguration über Umgebungsvariablen:
   DEBRA_URL_PREFIX  Optionaler Unterpfad, z. B. /tsst (die App bleibt auch unter / erreichbar)
   DEBRA_SICHERUNG_MINUTEN  Automatische Sicherung nach sicherungen/ neben der DB (Default 15, 0 = aus)
   DEBRA_SICHERUNG_BEHALTEN Anzahl automatischer Sicherungen, die bleiben (Default 200)
+  DEBRA_SICHERUNG_BEFEHL   Programm, das neue Sicherungen an einen zweiten Ort kopiert (Default: keines)
 """
 import os
 

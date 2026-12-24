@@ -8,12 +8,17 @@ den vollständigen, gültigen Stand liefert.
 Automatische Sicherung (serve.py): alle ``DEBRA_SICHERUNG_MINUTEN`` Minuten (Vorgabe 15,
 0 = aus) nach ``sicherungen/`` neben der Datenbank – nur wenn sich seit der letzten Sicherung
 etwas geändert hat. Es bleiben die neuesten ``DEBRA_SICHERUNG_BEHALTEN`` (Vorgabe 200) Dateien.
+
+Kopie an einen zweiten Ort: Ist ``DEBRA_SICHERUNG_BEFEHL`` gesetzt, wird dieses Programm nach
+jeder neuen Sicherung (und einmal nach dem Start) mit dem Sicherungsordner als Argument
+aufgerufen. Schlägt es fehl, wird es beim nächsten Durchlauf wiederholt.
 """
 
 import glob
 import hashlib
 import os
 import sqlite3
+import subprocess
 import tempfile
 import threading
 import time
@@ -22,6 +27,10 @@ from datetime import datetime
 from .db import DB_PATH
 
 PRAEFIX = "auto-"
+EXTERN_ZEITLIMIT = 600                                    # Sekunden
+
+# Stand der Kopie an den zweiten Ort (offen = es gibt noch nicht kopierte Sicherungen)
+_extern = {"offen": True, "ok": None, "zeit": None, "fehler": ""}
 
 
 def intervall_minuten():
@@ -107,6 +116,39 @@ def automatisch_sichern(behalten=None):
     return neu
 
 
+def extern_status():
+    """Stand der externen Kopie (ok None = noch nicht gelaufen) oder None, wenn nicht eingerichtet."""
+    return dict(_extern) if os.environ.get("DEBRA_SICHERUNG_BEFEHL") else None
+
+
+def extern_kopieren():
+    """Ruft DEBRA_SICHERUNG_BEFEHL auf. Liefert True bei Erfolg."""
+    fehler = ""
+    try:
+        r = subprocess.run([os.environ["DEBRA_SICHERUNG_BEFEHL"], ordner()], capture_output=True,
+                           text=True, errors="replace", timeout=EXTERN_ZEITLIMIT)
+        if r.returncode:
+            zeilen = (r.stderr or r.stdout).strip().splitlines()
+            fehler = zeilen[-1] if zeilen else f"Rückgabewert {r.returncode}"
+    except subprocess.TimeoutExpired:
+        fehler = f"nach {EXTERN_ZEITLIMIT} Sekunden abgebrochen"
+    except OSError as e:
+        fehler = str(e)
+    _extern.update(ok=not fehler, offen=bool(fehler), fehler=fehler,
+                   zeit=datetime.now().strftime("%d.%m.%Y %H:%M"))
+    return not fehler
+
+
+def durchlauf():
+    """Sichert bei Änderungen und kopiert noch offene Sicherungen an den zweiten Ort."""
+    try:
+        if automatisch_sichern():
+            _extern["offen"] = True
+    finally:
+        if os.environ.get("DEBRA_SICHERUNG_BEFEHL") and _extern["offen"] and not extern_kopieren():
+            print(f"Externe Sicherung fehlgeschlagen: {_extern['fehler']}", flush=True)
+
+
 def starten():
     """Startet die automatische Sicherung im Hintergrund (einmal pro Prozess)."""
     minuten = intervall_minuten()
@@ -116,7 +158,7 @@ def starten():
     def schleife():
         while True:
             try:
-                automatisch_sichern()
+                durchlauf()
             except Exception as e:                      # Sicherung darf den Betrieb nie stoppen
                 print(f"Automatische Sicherung fehlgeschlagen: {e}", flush=True)
             time.sleep(minuten * 60)

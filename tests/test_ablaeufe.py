@@ -203,6 +203,31 @@ def test_automatische_sicherung(app, db):
     assert sicherung.automatisch_sichern()
 
 
+def test_externe_kopie_wird_bis_zum_erfolg_wiederholt(app, db, tmp_path, monkeypatch):
+    from debra import sicherung
+    ziel = tmp_path / "ziel"
+    skript = tmp_path / "kopieren.sh"
+    skript.write_text(f'#!/bin/sh\n[ -d "{ziel}" ] || {{ echo "Ziel fehlt" >&2; exit 1; }}\n'
+                      f'echo x >> "{tmp_path}/laeufe"\ncp "$1"/auto-*.sqlite3 "{ziel}"\n')
+    skript.chmod(0o755)
+    monkeypatch.setattr(sicherung, "_extern", {"offen": True, "ok": None, "zeit": None, "fehler": ""})
+    monkeypatch.delenv("DEBRA_SICHERUNG_BEFEHL", raising=False)
+    sicherung.durchlauf()
+    assert sicherung.extern_status() is None, "ohne Befehl keine externe Kopie"
+
+    monkeypatch.setenv("DEBRA_SICHERUNG_BEFEHL", str(skript))
+    sicherung.durchlauf()
+    assert sicherung.extern_status()["ok"] is False
+    assert "Ziel fehlt" in sicherung.extern_status()["fehler"]
+
+    ziel.mkdir()
+    sicherung.durchlauf()                                  # keine neue Sicherung, aber Kopie noch offen
+    assert sicherung.extern_status()["ok"] is True
+    assert list(ziel.glob("auto-*.sqlite3"))
+    sicherung.durchlauf()
+    assert (tmp_path / "laeufe").read_text().count("x") == 1, "ohne neue Sicherung kein weiterer Lauf"
+
+
 # --------------------------------------------------------------------------- Stammdaten, Anlässe
 def test_loeschschutz(login, db):
     _, _, t1, _ = _kategorie(db)
