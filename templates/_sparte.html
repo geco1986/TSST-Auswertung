@@ -9,7 +9,7 @@
 <section class="sparte-block {{ farbe(k) }}">
   <h2 class="sparte-kopf">{{ name(k) }}
     <span class="anz">{{ alle|selectattr('sparte', 'equalto', k.sparte)|list|length }}
-      {{ 'Stafetten' if k.ist_stafette and alle|rejectattr('ist_stafette')|list|length == 0 else 'Kategorien' }}</span></h2>
+      {{ 'Stafetten' if k.ist_stafette and alle|rejectattr('ist_stafette')|list|length == 0 else ('Kategorie' if alle|selectattr('sparte', 'equalto', k.sparte)|list|length == 1 else 'Kategorien') }}</span></h2>
   <div class="tiles">
 {% endmacro %}
 {% macro block_zu() %}</div></section>{% endmacro %}
@@ -17,5 +17,5 @@
 {# Tabellen: Zwischenzeile je Sparte #}
 {% macro zeile(alle, k, spalten) %}
 <tr class="sparte-zeile {{ farbe(k) }}"><th colspan="{{ spalten }}">{{ name(k) }}
-  <span class="anz">· {{ alle|selectattr('sparte', 'equalto', k.sparte)|list|length }} Kategorien</span></th></tr>
+  <span class="anz">{{ alle|selectattr('sparte', 'equalto', k.sparte)|list|length }} {{ 'Kategorie' if alle|selectattr('sparte', 'equalto', k.sparte)|list|length == 1 else 'Kategorien' }}</span></th></tr>
 {% endmacro %}

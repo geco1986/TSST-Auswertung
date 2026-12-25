@@ -25,7 +25,7 @@
       {% endif %}
       <tr>
         <td><strong>{{ k.bezeichnung }}</strong>{% if k.abk %} <span class="pill">{{ k.abk }}</span>{% endif %}
-          {% if k.sparte %}<div class="muted" style="font-size:12px;">{{ k.sparte }}</div>{% endif %}</td>
+          {% if k.sparte %}<div class="muted" style="font-size:15px;">{{ k.sparte }}</div>{% endif %}</td>
         <td>{{ typen.get(k.typ, k.typ) }}</td>
         <td>{{ {'m':'♂ Tu','w':'♀ Ti','alle':'alle'}.get(k.geschlecht, k.geschlecht) }}</td>
         <td class="muted">
@@ -47,7 +47,7 @@
         </td>
       </tr>
     {% else %}
-      <tr><td colspan="7" class="muted">Noch keine Kategorien. <a href="{{ url_for('kategorie_form') }}">Erste anlegen →</a></td></tr>
+      <tr><td colspan="7" class="muted">Noch keine Kategorien. <a href="{{ url_for('kategorie_form') }}">Erste anlegen</a></td></tr>
     {% endfor %}
     </tbody>
   </table>

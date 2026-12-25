@@ -14,7 +14,7 @@
   </form>
   <a class="btn" href="{{ url_for('seilziehen_gruppen', kid=kat.id, druck=1) }}" target="_blank">Liste drucken</a>
   <a class="btn primary" href="{{ url_for('seilziehen_turnierbaum', kid=kat.id) }}" target="_blank">Turnierbaum drucken</a>
-  <a class="btn" href="{{ url_for('seilziehen_eingabe', kid=kat.id) }}">Eingabe →</a>
+  <a class="btn" href="{{ url_for('seilziehen_eingabe', kid=kat.id) }}">Eingabe</a>
 </div>
 
 {% if not setz %}

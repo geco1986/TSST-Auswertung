@@ -238,4 +238,6 @@ def turnierbaum(zuege, n, breite=194.0, hoehe=250.0):
     pfade.append(f"M{vx:.1f},{vy:.1f} H{x:.1f}")
     boxen.append({"x": x, "y": vy - 3.5, "w": w, "h": 7.0, "linien": [None], "zug": None, "spalte": anz_sp})
     return {"spalten": spalten, "boxen": boxen, "linien": pfade, "breite": breite, "hoehe": hoehe,
-            "sieger_x": x, "sieger_w": w, "zeile": zeile}
+            "sieger_x": x, "sieger_w": w, "zeile": zeile,
+            # Schrift in pt: so gross, wie zwei Zeilen in die Kästchen der ersten Runde passen (1 pt = 0.3528 mm)
+            "schrift": round(min(9.5, h0 / 2 / 0.3528 * 0.85), 1)}

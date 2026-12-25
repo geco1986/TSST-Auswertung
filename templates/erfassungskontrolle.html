@@ -30,7 +30,7 @@
               <form method="post" action="{{ url_for('disziplin_abschliessen', kid=z.kat.id) }}" style="display:inline">
                 <button class="btn sm" type="submit">Abschliessen</button></form>
             {% elif z.abgeschlossen and ist_chef %}
-              <span class="muted" style="font-size:12px;">Fertig-Blatt</span>
+              <span class="muted" style="font-size:15px;">Fertig-Blatt</span>
               {{ druckknoepfe('abschluss', {'kid': z.kat.id}, klein=True, excel=False) }}
             {% endif %}
             {% if ist_chef %}<a class="btn sm" href="{{ url_for('rangliste', kid=z.kat.id) }}">Rangliste</a>{% endif %}

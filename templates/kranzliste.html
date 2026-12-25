@@ -22,7 +22,7 @@
               <td class="num"><span class="rangnr">{{ e.rang }}</span></td>
               <td><strong>{{ e.anzeige }}</strong></td>
               <td class="num total">{% if kb.einheit=='s' %}{{ fmt_zeit(e.total) }}{% else %}{{ '%.2f'|format(e.total) if e.total is not none else '' }}{% endif %}{% if kb.einheit and kb.einheit!='s' %} {{ kb.einheit }}{% endif %}</td>
-              <td><span class="kranz">{{ e.marker or '✦' }}</span></td>
+              <td><span class="kranz">{{ e.marker or 'Ausz.' }}</span></td>
             </tr>
           {% endfor %}
           </tbody>

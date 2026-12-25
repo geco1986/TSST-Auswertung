@@ -45,7 +45,7 @@
       {% endfor %}
       </tbody>
     </table>
-    <p class="muted" style="font-size:12px;">Erlaubt: Zahlen, <span class="mono">x</span>, <span class="mono">+ - * /</span>,
+    <p class="muted" style="font-size:15px;">Erlaubt: Zahlen, <span class="mono">x</span>, <span class="mono">+ - * /</span>,
       Potenz <span class="mono">^</span> (oder <span class="mono">**</span>) und Klammern; DEBRA-Schreibweise
       <span class="mono">[WT]</span> geht auch. Beispiel: <span class="mono">4*x+4</span>, <span class="mono">21-x</span>,
       <span class="mono">-3.596*x^0.415+16.5</span>. Wert 0 (kein gültiger Versuch) ergibt immer Note 6.</p>
@@ -71,14 +71,14 @@
         </tbody>
       </table>
     </div>
-    <p class="muted" style="font-size:12px;">Zwischen zwei Zeilen wird linear interpoliert und auf Hundertstel abgerundet.</p>
+    <p class="muted" style="font-size:15px;">Zwischen zwei Zeilen wird linear interpoliert und auf Hundertstel abgerundet.</p>
   </div>
 </div>
 
 <div>
   <div class="card" style="margin-bottom:14px;">
     <h3 style="margin-top:0;">Prüfen</h3>
-    <p class="muted" style="font-size:13px; margin-top:0;">Wert eingeben – Note je Kategorie mit der gespeicherten Tabelle.</p>
+    <p class="muted" style="font-size:15px; margin-top:0;">Wert eingeben – Note je Kategorie mit der gespeicherten Tabelle.</p>
     <input type="text" id="probe" inputmode="decimal" placeholder="Wert in {{ einheit }}" style="width:100%;">
     <table style="margin-top:8px; width:100%;"><tbody>
       {% for k in jet.KATEGORIEN %}<tr><td>Kat. {{ k }}</td><td class="num total" id="probe_{{ k }}">–</td></tr>{% endfor %}
@@ -88,7 +88,7 @@
     <input type="hidden" name="aktion" value="standard">
     <input type="hidden" name="g" value="{{ gesch }}"><input type="hidden" name="d" value="{{ disz }}">
     <h3 style="margin-top:0;">Standard-Formeln</h3>
-    <p class="muted" style="font-size:13px; margin-top:0;">Formeln der DEBRA-Konfiguration – damit wurde die
+    <p class="muted" style="font-size:15px; margin-top:0;">Formeln der DEBRA-Konfiguration – damit wurde die
       Rangliste JET 2026 gerechnet.</p>
     <label style="display:block; margin-bottom:10px;">Umfang
       <select name="umfang" style="width:100%;">

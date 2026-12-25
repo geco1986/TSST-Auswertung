@@ -5,12 +5,12 @@
   <div><h1>Erfassung per Startnummer</h1>
     <p class="sub">Startnummer eingeben, Werte erfassen, weiter zur nächsten – im aktiven Wettkampf</p></div>
   <div class="spacer"></div>
-  <a class="btn" href="{{ url_for('erfassung_index') }}">Nach Disziplin erfassen →</a>
+  <a class="btn" href="{{ url_for('erfassung_index') }}">Nach Disziplin erfassen</a>
 </div>
 
 <div class="card" style="margin-bottom:18px;">
   <form method="get" class="btn-row" id="nrform" style="gap:12px;">
-    <label style="margin:0; font-size:16px;">Startnummer</label>
+    <label for="nrbox" style="margin:0; font-size:18px;">Startnummer</label>
     <input type="number" name="nr" id="nrbox" style="width:140px; font-size:20px; text-align:center;"
            value="{{ nr if nr is not none and eintrag }}" placeholder="z. B. 12" autocomplete="off">
     <button class="btn primary" type="submit">Laden</button>
@@ -23,7 +23,7 @@
 
 {% if eintrag %}
   {% set t = eintrag.t %}
-  <form method="post" id="saveform">
+  <form method="post" id="saveform" data-ungespeichert>
     <input type="hidden" name="aktion" value="speichern">
     <input type="hidden" name="tid" value="{{ t.id }}">
     <div class="card">
@@ -46,7 +46,7 @@
 
       {% if eintrag.ist_stafette %}
         {% macro staffel_block(prefix, titel, row) %}
-          <div class="card" style="box-shadow:none; background:#fafbfc;">
+          <div class="card" style="box-shadow:none; background:var(--paper);">
             <strong>{{ titel }}</strong>
             <div class="grid-2" style="margin-top:8px;">
               <div><label>Zeit <span class="hint">(s oder m:ss.ss)</span></label>
@@ -87,10 +87,11 @@
       <div class="savebar" style="margin-top:14px;">
         {% if eintrag.gesperrt %}<span class="flash error" style="display:inline-block;margin:0;">{{ eintrag.gesperrt }}</span>
         {% else %}<button class="btn primary" type="submit">Speichern &amp; nächste Startnummer</button>{% endif %}
+        <span class="note" data-stand role="status">Keine ungespeicherten Änderungen</span>
         <span class="note">
           {% if not eintrag.ist_stafette %}Ergebnis: <strong id="live">–</strong>
           {% if eintrag.einheit %}{{ eintrag.einheit }}{% endif %} · <span class="muted">DNS/DNF möglich</span>
-          <span id="warnhinweis" style="display:none;color:#db0016;font-weight:600;"> · ⚠ Wert unplausibel (prüfen!)</span>&nbsp;·&nbsp;{% endif %}
+          <span id="warnhinweis" style="display:none;color:var(--rot-d);font-weight:600;"> · Wert unplausibel, bitte prüfen</span>&nbsp;·&nbsp;{% endif %}
           mit <strong>Enter</strong> weiter.</span>
       </div>
 
@@ -98,7 +99,7 @@
       <div class="grid-2">
         <div><label>Vermerk <span class="hint">(nicht gewertet)</span></label>
           <select name="status">
-            <option value="">— gewertet —</option>
+            <option value="">gewertet</option>
             {% for key, label in status_labels.items() %}
               <option value="{{ key }}" {{ 'selected' if eintrag.t.status==key }}>{{ label }}</option>
             {% endfor %}
@@ -144,7 +145,7 @@
         if(e.key==='Enter'){
           e.preventDefault();
           if(idx+1 < inputs.length){ inputs[idx+1].focus(); inputs[idx+1].select(); }
-          else { document.getElementById('saveform').submit(); }
+          else { document.getElementById('saveform').requestSubmit(); }
         }
       });
     });

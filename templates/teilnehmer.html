@@ -3,14 +3,14 @@
 {% import "_sparte.html" as sp %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Teilnehmer</h1><p class="sub">Vorerfassung der Teilnehmenden (tabTeilnehmer)</p></div>
+  <div><h1>Teilnehmer</h1><p class="sub">Vorerfassung der Teilnehmenden</p></div>
   <div class="spacer"></div>
   <a class="btn primary" href="{{ url_for('teilnehmer_form') }}">+ Teilnehmer</a>
 </div>
 
 <form method="get" class="btn-row" style="margin-bottom:14px;">
-  <label style="margin:0;">Kategorie:</label>
-  <select name="kategorie" onchange="this.form.submit()" style="width:auto; max-width:420px;">
+  <label style="margin:0;" for="kategorie">Kategorie:</label>
+  <select id="kategorie" name="kategorie" onchange="this.form.submit()" style="width:auto; max-width:min(420px,100%);">
     <option value="">{{ 'bitte wählen' if zu_gross else 'alle' }}</option>
     {% for k in kategorien %}
       <option value="{{ k.id }}" {{ 'selected' if kat_filter==k.id }}>{{ k.bezeichnung }} ({{ k.n }})</option>
@@ -38,7 +38,7 @@
 <div class="table-wrap">
   <table class="sortable">
     <thead><tr>
-      <th class="no-sort" style="width:34px;"><input type="checkbox" onclick="document.querySelectorAll('.rowsel').forEach(c=>c.checked=this.checked)"></th>
+      <th class="no-sort" style="width:34px;"><input type="checkbox" aria-label="Alle auswählen" onclick="document.querySelectorAll('.rowsel').forEach(c=>c.checked=this.checked)"></th>
       <th class="num">Start</th><th>Name</th><th class="num">JG</th><th>G</th>
       <th>Verein</th><th>Kategorie</th><th class="no-sort"></th>
     </tr></thead>
@@ -46,10 +46,10 @@
     {% for t in liste %}
       {% if sp.neu(loop, t) == 'True' %}
         <tr class="sparte-zeile {{ sp.farbe(t) }}"><th colspan="8">{{ sp.name(t) }}
-          <span class="anz">· {{ liste|selectattr('sparte', 'equalto', t.sparte)|list|length }} Anmeldungen</span></th></tr>
+          <span class="anz">{{ liste|selectattr('sparte', 'equalto', t.sparte)|list|length }} Anmeldungen</span></th></tr>
       {% endif %}
       <tr class="sparte-rand {{ sp.farbe(t) }}">
-        <td><input class="rowsel" type="checkbox" name="sel" value="{{ t.id }}"></td>
+        <td><input class="rowsel" type="checkbox" aria-label="Startnummer {{ t.startnr }} auswählen" name="sel" value="{{ t.id }}"></td>
         <td class="num mono">{{ t.startnr }}</td>
         <td>
           {% if t.nachname or t.vorname %}
@@ -60,27 +60,27 @@
         </td>
         <td class="num mono">{{ t.jahrgang or '' }}</td>
         <td>{{ t.geschlecht_tn or '' }}</td>
-        <td>{{ t.verein_name or '—' }}{% if t.verband %} <span class="muted" style="font-size:12px;">{{ t.verband }}</span>{% endif %}</td>
+        <td>{{ t.verein_name or '—' }}{% if t.verband %} <span class="muted" style="font-size:15px;">{{ t.verband }}</span>{% endif %}</td>
         <td>{{ t.kat_name or '—' }}</td>
-        <td class="right btn-row" style="justify-content:flex-end;">
+        <td class="right">
           <a class="btn sm" href="{{ url_for('teilnehmer_form', tid=t.id) }}">Bearbeiten</a>
         </td>
       </tr>
     {% else %}
-      <tr><td colspan="8" class="muted">Keine Teilnehmer. <a href="{{ url_for('teilnehmer_form') }}">Ersten erfassen →</a></td></tr>
+      <tr><td colspan="8" class="muted">Keine Teilnehmer. <a href="{{ url_for('teilnehmer_form') }}">Ersten erfassen</a></td></tr>
     {% endfor %}
     </tbody>
   </table>
 </div>
-<div class="savebar" style="gap:16px;flex-wrap:wrap;">
+<div class="savebar sammel" style="gap:16px;flex-wrap:wrap;">
   <span class="muted">{{ liste|length }} angezeigt · Ausgewählte:</span>
   <button class="btn" type="submit" name="sammel_aktion" value="abmelden"
           onclick="return confirm('Ausgewählte Teilnehmer abmelden?')">Abmelden</button>
   {% if ist_chef %}<button class="btn danger" type="submit" name="sammel_aktion" value="loeschen"
           onclick="return confirm('Ausgewählte Teilnehmer endgültig löschen (inkl. Resultate)?')">Löschen</button>{% endif %}
   <span style="display:inline-flex;gap:6px;align-items:center;">
-    <select name="status" style="width:150px">
-      <option value="">— gewertet —</option>
+    <select name="status" aria-label="Neuer Status" style="width:170px">
+      <option value="">gewertet</option>
       {% for key,label in status_labels.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
     </select>
     <button class="btn" type="submit" name="sammel_aktion" value="status">Status setzen</button>

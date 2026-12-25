@@ -41,10 +41,10 @@
     <div class="table-wrap">
       <table>
         <thead><tr>
-          <th style="width:30px;" class="no-print"></th>
+          <th style="width:44px;" class="no-print"><span class="vh">Auswählen</span></th>
           <th class="num">Start-Nr.</th>
           {% for h in b.kopf %}<th class="num">{{ h }}</th>{% endfor %}
-          <th style="width:40px;">✓</th>
+          <th>Kontrolliert</th>
         </tr></thead>
         <tbody>
         {% for e in b.eintraege %}
@@ -52,7 +52,7 @@
             <td class="no-print"><input type="checkbox" name="sel" value="{{ e.t.id }}"></td>
             <td class="num mono"><strong>{{ e.t.startnr }}</strong></td>
             {% for w in e.werte %}<td class="num mono">{{ w }}</td>{% endfor %}
-            <td>{% if e.t.kontrolliert_am %}<span class="kranz">✓</span>{% else %}<span style="display:inline-block;width:16px;height:16px;border:1px solid #999;"></span>{% endif %}</td>
+            <td>{% if e.t.kontrolliert_am %}<span class="kranz">✓</span>{% else %}<span style="display:inline-block;width:16px;height:16px;border:2px solid var(--rand);"></span>{% endif %}</td>
           </tr>
         {% endfor %}
         </tbody>

@@ -43,5 +43,5 @@
   </svg>
   <text x="76" y="42" font-family="'Segoe UI', system-ui, Arial, sans-serif" font-size="42" font-weight="800" letter-spacing="4" fill="#ffffff">STARK</text>
   <rect x="79" y="49" width="30" height="3" rx="1.5" fill="#db0016"/>
-  <text x="79" y="66" font-family="'Segoe UI', system-ui, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing=".6" fill="#9cb2d3">STAFETTEN- UND TURNTAG-AUSWERTUNG</text>
+  <text x="79" y="66" font-family="'Segoe UI', system-ui, Arial, sans-serif" font-size="10" font-weight="600" textLength="214" lengthAdjust="spacingAndGlyphs" fill="#9cb2d3">STAFETTEN- UND TURNTAG-AUSWERTUNG</text>
 </svg>

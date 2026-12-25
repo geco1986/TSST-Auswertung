@@ -21,13 +21,13 @@
   <div class="table-wrap">
     <table class="sortable">
       <thead><tr>
-        <th class="no-sort" style="width:34px;"><input type="checkbox" onclick="document.querySelectorAll('.rowsel').forEach(c=>c.checked=this.checked)"></th>
+        <th class="no-sort" style="width:34px;"><input type="checkbox" aria-label="Alle auswählen" onclick="document.querySelectorAll('.rowsel').forEach(c=>c.checked=this.checked)"></th>
         <th class="num">Start</th><th>Verein / Gruppe</th><th>Disziplin</th><th>Wettkampf</th><th>Status</th><th class="no-sort"></th>
       </tr></thead>
       <tbody>
       {% for t in treffer %}
         <tr>
-          <td><input class="rowsel" type="checkbox" name="sel" value="{{ t.id }}"></td>
+          <td><input class="rowsel" type="checkbox" aria-label="Startnummer {{ t.startnr }} auswählen" name="sel" value="{{ t.id }}"></td>
           <td class="num mono">{{ t.startnr }}</td>
           <td><strong>{{ t.verein_name or '—' }}</strong>{% if t.verein_zusatz %} {{ t.verein_zusatz }}{% endif %}{% if t.gruppennr %} <span class="pill">Gr. {{ t.gruppennr }}</span>{% endif %}</td>
           <td>{{ t.kat_name }}</td>
@@ -48,8 +48,8 @@
     {% if ist_chef %}<button class="btn danger" type="submit" name="sammel_aktion" value="loeschen"
             onclick="return confirm('Ausgewählte Anmeldungen endgültig löschen (inkl. Resultate)?')">Löschen</button>{% endif %}
     <span style="display:inline-flex;gap:6px;align-items:center;">
-      <select name="status" style="width:150px">
-        <option value="">— gewertet —</option>
+      <select name="status" aria-label="Neuer Status" style="width:170px">
+        <option value="">gewertet</option>
         {% for key,label in status_labels.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
       </select>
       <button class="btn" type="submit" name="sammel_aktion" value="status">Status setzen</button>

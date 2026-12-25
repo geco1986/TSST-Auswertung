@@ -16,47 +16,33 @@
       {% elif kat.kranz_modus=='finalrunde' %}Auszeichnung: beste {{ kat.kranz_wert|round(0)|int }} %, nur ganze Runden
       {% else %}ohne Auszeichnung{% endif %}</p></div>
   <div class="spacer"></div>
-  {% if daten.modus == 'stafette' %}<a class="btn" href="{{ url_for('stafette_verwalten', kid=kat.id) }}">Erfassen</a>
-  {% else %}<a class="btn" href="{{ url_for('erfassung', kid=kat.id) }}">Erfassen</a>{% endif %}
-  {{ druckknoepfe('rangliste', {'kid': kat.id}) }}
-  <a class="btn" href="{{ url_for('rangliste_korrigieren', kid=kat.id) }}">Korrigieren</a>
-  <a class="btn" href="{{ url_for('export_rangliste_csv', kid=kat.id) }}">CSV exportieren</a>
+  <div class="aktionen">
+    <a class="btn" href="{{ url_for('stafette_verwalten' if daten.modus == 'stafette' else 'erfassung', kid=kat.id) }}">Erfassen</a>
+    <a class="btn" href="{{ url_for('rangliste_korrigieren', kid=kat.id) }}">Korrigieren</a>
+    <button type="button" class="btn" data-vorschau="{{ url_for('liste_ausgabe', name='rangliste', fmt='pdf', kid=kat.id) }}">Vorschau</button>
+    <details class="mehr"><summary class="btn">Herunterladen</summary><div>
+      <a href="{{ url_for('liste_ausgabe', name='rangliste', fmt='pdf', download=1, kid=kat.id) }}">PDF</a>
+      <a href="{{ url_for('liste_ausgabe', name='rangliste', fmt='xlsx', kid=kat.id) }}">Excel</a>
+      <a href="{{ url_for('export_rangliste_csv', kid=kat.id) }}">CSV</a></div></details></div>
 </div>
 
 {% if rl_status %}
-<div class="card" style="margin-bottom:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-  <strong style="font-size:13px;">Status:</strong>
-  {% macro sbadge(ok, txt) %}<span class="pill" style="{{ 'background:#e5f4ea;color:#1a6e3d;font-weight:bold' if ok else 'opacity:.6' }}">{{ '✓ ' if ok }}{{ txt }}</span>{% endmacro %}
-  {{ sbadge(rl_status.eingegeben, 'Alles eingegeben' if rl_status.eingegeben else rl_status.offen ~ ' ohne Eintrag') }}
-  {% if rl_status.kontrolliert is not none %}{{ sbadge(rl_status.kontrolliert, 'Eingabe kontrolliert') }}{% endif %}
-  {{ sbadge(rl_status.gedruckt, 'Gedruckt') }}
-  {{ sbadge(rl_status.fertig, 'Fertig (WKL)') }}
-  <div class="spacer"></div>
-  <form method="post" action="{{ url_for('rangliste_status', kid=kat.id) }}" style="display:inline">
-    <input type="hidden" name="feld" value="gedruckt">
-    {% if rl_status.gedruckt %}<button class="btn sm" type="submit">Markierung „gedruckt“ entfernen</button>
-    {% else %}<button class="btn sm" type="submit"
-       {% if not rl_status.eingegeben %}onclick="return gedrucktWarnung()"{% endif %}>Als gedruckt markieren</button>{% endif %}</form>
-  {% if not rl_status.eingegeben %}
-  <script>
-  function gedrucktWarnung(){
-    var namen = {{ rl_status.offen_liste|map('join', ' ')|list|tojson }};
-    var rest = {{ rl_status.offen }} - namen.length;
-    alert('Die Rangliste kann noch nicht als gedruckt markiert werden.
+{% macro schritt(ok, txt) %}<li class="{{ 'ok' if ok }}">{% if ok %}<svg class="i" aria-hidden="true"><use href="#i-check"/></svg>{% endif %}{{ txt }}<span class="vh">{{ ': erledigt' if ok else ': offen' }}</span></li>{% endmacro %}
+{% set bereit = rl_status.eingegeben and rl_status.kontrolliert is not sameas false and rl_status.gedruckt %}
+<div class="ablauf"><ol>
+  {{ schritt(rl_status.eingegeben, 'Alles eingegeben' if rl_status.eingegeben else rl_status.offen ~ ' ohne Eintrag') }}
+  {% if rl_status.kontrolliert is not none %}{{ schritt(rl_status.kontrolliert, 'Kontrolliert') }}{% endif %}
+  {{ schritt(rl_status.gedruckt, 'Gedruckt') }}{{ schritt(rl_status.fertig, 'Von WKL freigegeben') }}</ol>
+  <form method="post" action="{{ url_for('rangliste_status', kid=kat.id) }}"><input type="hidden" name="feld" value="gedruckt">
+    <button class="btn">{{ 'Markierung „gedruckt“ entfernen' if rl_status.gedruckt else 'Als gedruckt markieren' }}</button></form>
+  <form method="post" action="{{ url_for('rangliste_status', kid=kat.id) }}"><input type="hidden" name="feld" value="fertig">
+    <button class="btn {{ 'primary' if bereit and not rl_status.fertig }}">{{ 'Freigabe zurücknehmen' if rl_status.fertig else 'Freigeben (WKL)' }}</button></form></div>
+{% endif %}
 
-'
-      + {{ rl_status.offen }} + ' Teilnehmende haben weder ein Resultat noch einen Vermerk:
-'
-      + namen.join('
-') + (rest > 0 ? '
-… und ' + rest + ' weitere' : ''));
-    return false;
-  }
-  </script>
-  {% endif %}
-  <form method="post" action="{{ url_for('rangliste_status', kid=kat.id) }}" style="display:inline">
-    <input type="hidden" name="feld" value="fertig"><button class="btn sm {{ 'primary' if not rl_status.fertig }}" type="submit">{{ 'WKL-Freigabe zurücknehmen' if rl_status.fertig else 'Fertig (WKL) freigeben' }}</button></form>
-</div>
+{% if rl_status and rl_status.offen %}
+<details class="fehlend"><summary>{{ rl_status.offen }} {{ 'Eintrag fehlt' if rl_status.offen == 1 else 'Einträge fehlen' }}: weder Resultat noch Vermerk</summary>
+  <ul>{% for nr, name in rl_status.offen_liste %}<li>Nr. {{ nr }} {{ name }}</li>{% endfor %}
+  {% if rl_status.offen > rl_status.offen_liste|length %}<li>und {{ rl_status.offen - rl_status.offen_liste|length }} weitere</li>{% endif %}</ul></details>
 {% endif %}
 
 {% if daten.modus == 'stafette' %}
@@ -64,7 +50,7 @@
     <div class="card empty"><p>Noch keine Zeiten erfasst.</p></div>
   {% else %}
   <div class="table-wrap">
-    <table class="sortable">
+    <table class="sortable rang">
       <thead><tr><th class="num">Rang</th><th>Gruppe</th><th>Verein</th>
         {% if daten.hat_final %}<th>Final</th><th class="num">Vorlauf</th><th class="num">Finalzeit</th>{% endif %}
         <th class="num">{{ 'Wertung' if daten.hat_final else 'Zeit' }}</th><th class="no-sort"></th></tr></thead>
@@ -118,7 +104,7 @@
     <div class="card empty"><p>Noch keine Resultate in dieser Kategorie erfasst.</p></div>
   {% else %}
   <div class="table-wrap">
-    <table class="sortable">
+    <table class="sortable rang">
       <thead><tr><th class="num">Rang</th><th>Name</th><th class="num">Jg.</th><th>Verein</th>
         <th class="no-sort">Disziplinen: Wert (Note)</th><th class="num">Total</th><th class="no-sort">Ausz.</th></tr></thead>
       <tbody>
@@ -126,7 +112,7 @@
         <tr class="{{ 'rang-1' if e.rang==1 }}{{ ' rang-2' if e.rang==2 }}{{ ' rang-3' if e.rang==3 }}">
           <td class="num" data-sort="{{ e.rang if e.rang else 99999 }}">{% if e.rang %}<span class="rangnr">{{ e.rang }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
           <td><strong>{{ e.nachname }}</strong> {{ e.vorname }}
-            {% if e.hinweise %}<div class="muted" style="font-size:11px; color:var(--rot-d);">{{ e.hinweise|join(' · ') }}</div>{% endif %}</td>
+            {% if e.hinweise %}<div class="muted" style="color:var(--rot-d);">{{ e.hinweise|join(' · ') }}</div>{% endif %}</td>
           <td class="num">{{ e.jahrgang or '' }}</td>
           <td>{{ e.verein_zusatz }} {{ e.verein }}</td>
           <td>{{ jet_werte(e) }}</td>
@@ -160,9 +146,9 @@
     <div class="card empty"><p>Noch keine Resultate in dieser Disziplin erfasst.</p></div>
   {% else %}
   <div class="table-wrap">
-    <table class="sortable">
+    <table class="sortable rang">
       <thead><tr>
-        <th class="num">Rang</th><th>Verein</th>
+        <th class="num">Rang</th><th>{{ 'Name' if eintraege[0].nachname else 'Verein / Gruppe' }}</th>
         {% if einzelwerte %}{% for p in daten.positionen %}<th class="num">{{ p }}</th>{% endfor %}{% endif %}
         <th class="num">{{ score_kopf }}{% if daten.einheit %} <span class="muted">({{ daten.einheit }})</span>{% endif %}</th><th class="no-sort">Ausz.</th>
       </tr></thead>
@@ -209,7 +195,7 @@
   {# Sektions-/Gruppenrangliste #}
   {% set eintraege = daten.eintraege %}
   <div class="table-wrap">
-    <table>
+    <table class="rang">
       <thead><tr><th class="num">Rang</th><th>Verein / Sektion</th><th class="num">Mitglieder</th><th class="num">Total</th><th></th></tr></thead>
       <tbody>
       {% for e in eintraege %}
@@ -218,7 +204,7 @@
           <td><strong>{{ e.verein }}</strong></td>
           <td class="num mono">{{ e.mitglieder }}</td>
           <td class="num total">{{ '%.2f'|format(e.total) if e.total is not none else '–' }}</td>
-          <td>{% if e.auszeichnung %}<span class="kranz">✦ Auszeichnung</span>{% endif %}</td>
+          <td>{% if e.auszeichnung %}<span class="kranz">Auszeichnung</span>{% endif %}</td>
         </tr>
       {% endfor %}
       </tbody>

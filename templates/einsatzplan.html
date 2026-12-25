@@ -24,7 +24,7 @@
     {% endif %}
   </div>
   {% if cfg.abloesungen > 1 %}
-  <p class="muted" style="font-size:13px;margin:8px 0 0;">Leere Startzeit = direkt nach der vorherigen Ablösung.
+  <p class="muted" style="font-size:15px;margin:8px 0 0;">Leere Startzeit = direkt nach der vorherigen Ablösung.
     Die Vereine werden so verteilt, dass die Ablösungen gleich gross sind; Knaben und Mädchen eines Vereins
     sind immer in derselben Ablösung.</p>
   {% endif %}
@@ -32,7 +32,7 @@
 
 <div class="card" style="margin-bottom:16px;">
   <h3 style="margin-top:0;">Anlagen je Disziplin</h3>
-  <p class="muted" style="font-size:13px;margin:0 0 8px;">Gilt für alle Kategorien{{ ', Knaben und Mädchen gemeinsam' if cfg.jet else ' und beide Sparten gemeinsam' }}.
+  <p class="muted" style="font-size:15px;margin:0 0 8px;">Gilt für alle Kategorien{{ ', Knaben und Mädchen gemeinsam' if cfg.jet else ' und beide Sparten gemeinsam' }}.
     <strong>Anlagen</strong> = wie viele gleiche Anlagen es gibt (0 = nicht im Einsatzplan),
     <strong>Minuten</strong> = Zeit je Turner:in auf der Anlage, bei Gruppenvorführungen (z.&nbsp;B. Gymnastik, „Zeit je Gruppe“) je Gruppe.
     <strong>Schätzbar</strong>: jede Kategorie bleibt auf derselben Anlage (gleiche Wertungsrichter:innen).
@@ -50,7 +50,7 @@
           <td class="num mono">{{ d.n }}</td>
           <td><input type="number" min="0" max="20" name="anl_{{ d.key }}" value="{{ d.anlagen }}" style="width:70px"></td>
           <td><input type="number" min="0" step="0.1" name="min_{{ d.key }}" value="{{ '%g'|format(d.minuten) }}" style="width:90px">
-            {% if not d.minuten and d.anlagen %}<span class="muted" style="font-size:12px;">({{ 10 }} Min. je Einsatz)</span>{% endif %}</td>
+            {% if not d.minuten and d.anlagen %}<span class="muted" style="font-size:15px;">({{ 10 }} Min. je Einsatz)</span>{% endif %}</td>
           <td><select name="je_{{ d.key }}" style="width:130px">
             <option value="turner" {{ 'selected' if not d.pro_gruppe }}>Turner:in</option>
             <option value="gruppe" {{ 'selected' if d.pro_gruppe }}>Gruppe</option></select></td>
@@ -65,7 +65,7 @@
     </table>
   </div>
   {% if cfg.jet %}
-  <p class="muted" style="font-size:13px;margin:8px 0 0;">JET: Die Turner:innen eines Vereins bilden Riegen (Knaben bzw. Mädchen,
+  <p class="muted" style="font-size:15px;margin:8px 0 0;">JET: Die Turner:innen eines Vereins bilden Riegen (Knaben bzw. Mädchen,
     höchstens „Max. Riegengrösse“, nach Kategorie sortiert) und besuchen miteinander alle Disziplinen ihres Programms.
     Bei schätzbaren Disziplinen turnen die Kategorien der Riege gleichzeitig, jede auf ihrer Anlage;
     bei „Zeit je Gruppe“ zählt jede Kategorie der Riege als eine Gruppe.</p>
@@ -126,7 +126,7 @@
       <tr>{% if cfg.abloesungen > 1 %}<td class="num mono">{{ a.abloesung }}</td>{% endif %}
         <td><strong>{{ a.anlage }}</strong></td><td class="mono">{{ a.von }}</td><td class="mono">{{ a.bis }}</td>
         <td class="num mono">{{ a.einsaetze }}</td>{% if cfg.jet %}<td class="num mono">{{ a.personen }}</td>{% endif %}
-        <td class="muted" style="font-size:13px;">{{ a.kats|join(', ') }}</td></tr>
+        <td class="muted" style="font-size:15px;">{{ a.kats|join(', ') }}</td></tr>
     {% endfor %}
     </tbody>
   </table>

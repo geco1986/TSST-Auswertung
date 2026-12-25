@@ -52,7 +52,7 @@
   <div class="grid-2">
     <div><label>Vermerk <span class="hint">(nicht gewertet)</span></label>
       <select name="status">
-        <option value="">— gewertet —</option>
+        <option value="">gewertet</option>
         {% for key, label in status_labels.items() %}
           <option value="{{ key }}" {{ 'selected' if tn and tn.status==key }}>{{ label }}</option>
         {% endfor %}

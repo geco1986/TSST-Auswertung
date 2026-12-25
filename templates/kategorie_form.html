@@ -21,7 +21,7 @@
           <option value="{{ key }}" {{ 'selected' if kat and kat.typ==key }}>{{ label }}</option>
         {% endfor %}
       </select>
-      <p class="muted" style="font-size:13px;margin:6px 0 0;">Einzel = Rangliste je Person · Sektion/Gruppe = je Verein (Summe der Mitglieder).</p>
+      <p class="muted" style="font-size:15px;margin:6px 0 0;">Einzel = Rangliste je Person · Sektion/Gruppe = je Verein (Summe der Mitglieder).</p>
     </div>
     <div><label>Geschlecht</label>
       <select name="geschlecht">
@@ -42,7 +42,7 @@
       {% endfor %}
     </div>
     {% else %}
-      <p class="muted">Noch keine Disziplinen. <a href="{{ url_for('disziplinen') }}">Zuerst Disziplinen anlegen →</a></p>
+      <p class="muted">Noch keine Disziplinen. <a href="{{ url_for('disziplinen') }}">Zuerst Disziplinen anlegen</a></p>
     {% endif %}
   </div>
 
@@ -55,7 +55,7 @@
           <option value="{{ key }}" {{ 'selected' if kat and kat.berechnung==key }}>{{ label }}</option>
         {% endfor %}
       </select>
-      <p class="muted" style="font-size:13px;margin:6px 0 0;">WKB Turner/Turnerinnen: Durchschnitt aller Leistungen.</p>
+      <p class="muted" style="font-size:15px;margin:6px 0 0;">WKB Turner/Turnerinnen: Durchschnitt aller Leistungen.</p>
     </div>
     <div><label>Wertungsrichtung</label>
       <select name="richtung">
@@ -69,7 +69,7 @@
   <div class="grid-2">
     <div><label>Anzahl Werte / Mitglieder <span class="hint">(0 = aus Disziplinen)</span></label>
       <input type="number" name="anzahl_werte" min="0" max="20" value="{{ kat.anzahl_werte if kat else 0 }}">
-      <p class="muted" style="font-size:13px;margin:6px 0 0;">Turner 5, Turnerinnen 4, Stafette 1.</p>
+      <p class="muted" style="font-size:15px;margin:6px 0 0;">Turner 5, Turnerinnen 4, Stafette 1.</p>
     </div>
     <div><label>Einheit <span class="hint">(m, s, …)</span></label>
       <input type="text" name="einheit" value="{{ kat.einheit if kat else '' }}" placeholder="m">
@@ -92,7 +92,7 @@
   <div id="kranz_wert_wrap">
     <label id="kranz_wert_label">Wert</label>
     <input type="number" step="0.01" name="kranz_wert" value="{{ '%.2f'|format(kat.kranz_wert) if kat else '33.00' }}">
-    <p class="muted" style="font-size:13px;margin:6px 0 0;" id="kranz_hint"></p>
+    <p class="muted" style="font-size:15px;margin:6px 0 0;" id="kranz_hint"></p>
   </div>
 
   <div class="btn-row">

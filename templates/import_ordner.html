@@ -8,7 +8,7 @@
   <div class="flashes">{% for f in pruefung.fehler %}<div class="flash error">{{ f }}</div>{% endfor %}</div>
 {% endif %}
 {% if pruefung.dateien.andere %}
-  <p class="muted" style="font-size:13px;">Nicht erkannt und ignoriert: {{ pruefung.dateien.andere|join(', ') }}</p>
+  <p class="muted" style="font-size:15px;">Nicht erkannt und ignoriert: {{ pruefung.dateien.andere|join(', ') }}</p>
 {% endif %}
 
 <div class="grid-2" style="align-items:start;">
@@ -16,7 +16,7 @@
   <div class="card">
     <h3 style="margin-top:0;">{{ s.anlass }} · {{ s.sparte }}
       <span class="muted" style="font-weight:400;">· {{ s.vereine }} Vereine · {{ s.gruppen }} Gruppen</span></h3>
-    <p class="muted" style="font-size:13px;margin-top:0;">{{ s.datei }}</p>
+    <p class="muted" style="font-size:15px;margin-top:0;">{{ s.datei }}</p>
     {% for w in s.warnungen %}<div class="flash error" style="margin-bottom:8px;">{{ w }}</div>{% endfor %}
     <div class="table-wrap" style="border:none;">
       <table>
@@ -29,7 +29,7 @@
             <td>{{ d.kat or '— nicht zugeordnet —' }}</td>
             <td style="text-align:right;">{{ d.n }}</td>
             <td style="text-align:right;">{{ d.total if d.total is not none else '–' }}
-              {% if d.total is not none and d.total != d.n %} ⚠{% endif %}</td>
+              {% if d.total is not none and d.total != d.n %} (Total stimmt nicht){% endif %}</td>
           </tr>
         {% endfor %}
         </tbody>
@@ -46,7 +46,7 @@
     {%- if pruefung.bestehend.resultate %} – <strong style="color:#a4161d;">davon mit {{ pruefung.bestehend.resultate }}
     erfassten Resultaten, die verloren gehen</strong>{% endif %}.
     Vorher wird die Datenbank gesichert.</p>
-  <p class="muted" style="font-size:13px;">Startnummern je Sparte fortlaufend (Turner ab 1, Turnerinnen ab 501,
+  <p class="muted" style="font-size:15px;">Startnummern je Sparte fortlaufend (Turner ab 1, Turnerinnen ab 501,
     Knaben ab 1001, Mädchen ab 2001), Vereine alphabetisch. Die Gruppenzahlen gelten als Anmeldestand bei
     Meldeschluss (Basis der Auszeichnungen).</p>
   <div class="btn-row">

@@ -8,10 +8,10 @@
 <form method="post" action="{{ url_for('jet_import_hochladen') }}" enctype="multipart/form-data"
       class="card" style="margin-bottom:16px;">
   <h3 style="margin-top:0;">Dateien hochladen</h3>
-  <p class="muted" style="font-size:13px;margin-top:0;">DEBRA-Backup: alle Dateien des Backup-Ordners markieren
+  <p class="muted" style="font-size:15px;margin-top:0;">DEBRA-Backup: alle Dateien des Backup-Ordners markieren
     (WT_/WR_/WI_…) oder als ZIP. Oder <span class="mono">JR_JET.xls</span> und <span class="mono">MR_JET.xls</span>
     bzw. die Startlisten Knaben/Mädchen (PDF). Danach folgt die Prüfung – noch wird nichts ersetzt.</p>
-  <input type="file" name="dateien" multiple accept=".txt,.zip,.xls,.xlsx,.pdf,.mdb" style="max-width:none;">
+  <input type="file" name="dateien" aria-label="Import-Dateien" multiple accept=".txt,.zip,.xls,.xlsx,.pdf,.mdb" style="max-width:none;">
   <div class="btn-row" style="margin-top:10px;"><button class="btn primary" type="submit">Hochladen &amp; prüfen</button></div>
 </form>
 
@@ -22,7 +22,7 @@
     <label>Knaben<input type="text" name="knaben" value="{{ knaben }}" placeholder="Inputs\jet\Backup"></label>
     <label>Mädchen<input type="text" name="maedchen" value="{{ maedchen }}" placeholder="Inputs\jet\Backup"></label>
   </div>
-  <p class="muted" style="font-size:13px;">Pfad relativ zum Programmordner oder absolut. Leer lassen = Sparte
+  <p class="muted" style="font-size:15px;">Pfad relativ zum Programmordner oder absolut. Leer lassen = Sparte
     nicht importieren (bestehende Anmeldungen bleiben).</p>
   <button class="btn" type="submit">Prüfen</button>
 </form>
@@ -34,7 +34,7 @@
   <div class="card">
     <h3 style="margin-top:0;">{{ 'Knaben' if g_ == 'm' else 'Mädchen' }}
       <span class="muted" style="font-weight:400;">· {{ info.quelle }} · {{ info.personen|length }} Personen · {{ info.vereine }} Vereine</span></h3>
-    <p class="muted mono" style="font-size:12px; margin-top:0;">{{ info.datei }}</p>
+    <p class="muted mono" style="font-size:15px; margin-top:0;">{{ info.datei }}</p>
     {% for w in info.warnungen[:12] %}<div class="flash error" style="margin-bottom:6px;">{{ w }}</div>{% endfor %}
     {% if info.warnungen|length > 12 %}<p class="muted">… und {{ info.warnungen|length - 12 }} weitere Hinweise</p>{% endif %}
     <table>
@@ -45,7 +45,7 @@
       {% endfor %}
       </tbody>
     </table>
-    <p class="muted" style="font-size:13px;">
+    <p class="muted" style="font-size:15px;">
       {% if info.mit_startnr %}Startnummern aus der Quelle.{% else %}Startnummern werden neu vergeben
         ({{ 'Knaben ab 1' if g_ == 'm' else 'Mädchen ab 500' }}, je Kategorie, Verein und Name).{% endif %}
       {% if info.abgemeldet %} {{ info.abgemeldet }} abgemeldet.{% endif %}

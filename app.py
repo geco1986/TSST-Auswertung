@@ -326,6 +326,13 @@ def _anlass_titel(db):
     return (name + (" · " + datum if datum else "")).strip(" ·")
 
 
+@app.template_filter("datum")
+def _datum_schweiz(wert):
+    """2027-06-12 → 12.06.2027; anderes unverändert."""
+    teile = (wert or "")[:10].split("-")
+    return ".".join(reversed(teile)) if len(teile) == 3 else (wert or "")
+
+
 @app.context_processor
 def inject_globals():
     db = g.get("db")

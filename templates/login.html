@@ -13,41 +13,33 @@
     {% endwith %}
     <form method="post" class="stack">
       <div>
-        <label for="kennung">Kennung / Station</label>
-        <input type="text" id="kennung" name="kennung" placeholder="z. B. Eingabe 1" autocomplete="off" value="{{ kennung or '' }}">
-        <p class="muted" style="margin:6px 0 0; font-size:12px;">Wird bei jeder Eingabe protokolliert (für die 4-Augen-Kontrolle):
-          bitte eine eigene Kennung je Person bzw. Station. Eigene Eingaben kann man nicht selbst quittieren.</p>
-      </div>
-      <div>
-        <label>Rolle wählen</label>
-        <p class="muted" style="margin:0 0 12px; font-size:13px;">
-          <strong>Eingeber</strong>: Teilnehmer und Resultate erfassen{% if pin_gesetzt %} (mit PIN){% endif %}.<br>
-          <strong>Chef</strong>: zusätzlich Ranglisten, Stafetten-Selektion und Einstellungen – nur im aktiven Anlass (mit Passwort).<br>
-          <strong>Superuser</strong>: wählt den aktiven Anlass, pflegt die JET-Wertungsformeln (mit Passwort).</p>
+        <label for="kennung">Deine Kennung oder Station</label>
+        <input type="text" id="kennung" name="kennung" placeholder="z. B. Eingabe 1" autocomplete="off" spellcheck="false" value="{{ kennung or '' }}" aria-describedby="kh">
+        <p class="hinweis" id="kh">Jede Person braucht eine eigene Kennung. Eigene Eingaben kann man nicht selbst quittieren.</p>
       </div>
       {% if pin_gesetzt %}
-        <input type="password" name="pin" placeholder="Eingeber-PIN" autocomplete="current-password" inputmode="numeric">
+        <input type="password" name="pin" aria-label="Eingeber-PIN" placeholder="Eingeber-PIN" autocomplete="current-password" inputmode="numeric">
       {% endif %}
       <button class="btn primary" type="submit" name="rolle" value="eingeber" style="width:100%;">Als Eingeber anmelden</button>
       <details class="superuser-login" {{ 'open' if offen == 'chef' }}>
-        <summary>Als Chef anmelden</summary>
+        <summary>Als Chef anmelden <small>Ranglisten, Stafetten, Einstellungen</small></summary>
         <div class="stack" style="margin-top:10px;">
           {% if chef_gesetzt %}
-            <input type="password" name="chef_passwort" placeholder="Chef-Passwort" autocomplete="current-password">
+            <input type="password" name="chef_passwort" aria-label="Chef-Passwort" placeholder="Chef-Passwort" autocomplete="current-password">
             <button class="btn" type="submit" name="rolle" value="chef" style="width:100%;">Als Chef anmelden</button>
           {% else %}
-            <p class="muted" style="margin:0; font-size:13px;">Noch kein Chef-Passwort festgelegt. Der Superuser legt es
+            <p class="muted" style="margin:0; font-size:15px;">Noch kein Chef-Passwort festgelegt. Der Superuser legt es
               unter Einstellungen → Allgemein → Passwörter fest.</p>
           {% endif %}
         </div>
       </details>
       <details class="superuser-login" {{ 'open' if offen == 'superuser' }}>
-        <summary>Als Superuser anmelden</summary>
+        <summary>Als Superuser anmelden <small>Anlass wählen, Importe, Formeln</small></summary>
         <div class="stack" style="margin-top:10px;">
           {% if pw_gesetzt %}
-            <input type="password" name="passwort" placeholder="Superuser-Passwort" autocomplete="current-password">
+            <input type="password" name="passwort" aria-label="Superuser-Passwort" placeholder="Superuser-Passwort" autocomplete="current-password">
           {% else %}
-            <p class="muted" style="margin:0; font-size:13px;">Noch kein Passwort gesetzt – jetzt festlegen (mind. 6 Zeichen).</p>
+            <p class="muted" style="margin:0; font-size:15px;">Noch kein Passwort gesetzt – jetzt festlegen (mind. 6 Zeichen).</p>
             <input type="password" name="passwort" placeholder="Neues Passwort" autocomplete="new-password">
             <input type="password" name="passwort2" placeholder="Passwort wiederholen" autocomplete="new-password">
           {% endif %}

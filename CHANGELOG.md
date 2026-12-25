@@ -10,6 +10,19 @@ Alle wesentlichen Änderungen an DEBRA-Web.
   (ohne Passwort), Zugriff über WLAN/Internet nur mit Passwort (Caddy), DuckDNS-Updater und
   optional Tailscale Funnel.
 
+## [0.8.0] – 2026-12-25
+- Neue Gestaltung: Menü in sechs Gruppen, Kopfzeile in der Farbe des Anlasses, besser lesbare Schrift (liegt der App
+  bei, funktioniert offline), grössere Felder und Knöpfe, kräftigere Kontraste.
+- Handy: Menü über Knopf erreichbar (fehlte bisher ganz), Erfassung und Übersicht ohne seitliches Schieben.
+- Erfassung (Disziplin, Startnummer, Stafette, Seilziehen, JET): geänderte Felder sind markiert, die Anzahl
+  ungespeicherter Änderungen wird angezeigt, vor dem Verlassen der Seite wird nachgefragt.
+- Übersicht: Startnummer direkt eingeben; offene Einträge je Kategorie.
+- Rangliste: fehlende Einträge werden aufgelistet (die bisherige Meldung erschien wegen eines Skriptfehlers nie),
+  Freigabe-Knopf erst hervorgehoben, wenn eingegeben, kontrolliert und gedruckt ist.
+- Menü: aktive Seite auch unter einem Unterpfad (`/tsst`) markiert.
+- Beschriftungen für Vorleseprogramme, Sortieren per Tastatur, Datum als TT.MM.JJJJ, Logo nicht mehr abgeschnitten.
+- Turnierbaum-Druck: Schrift so gross, wie die Anzahl Gruppen es zulässt.
+
 ## [0.7.6] – 2026-11-25
 - Anlass-Jahr einstellbar: Datum und Ort beim Anlegen von JTSST und JET wählbar, der Name erhält das Jahr
   aus dem Datum („… WTU 2027“). Ändert man im Reiter „Anlass“ nur das Datum, zieht das Jahr im Namen mit.

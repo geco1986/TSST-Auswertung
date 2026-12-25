@@ -268,3 +268,36 @@ def test_abschluss_excel_kein_absturz(login):
 def test_html_ohne_jinja_reste(login):
     text = login("superuser").get("/einstellungen").get_data(as_text=True)
     assert not re.search(r"\{\{|\{%", text)
+
+
+# --------------------------------------------------------------------------- Oberfläche
+def test_menue_markiert_aktive_seite_auch_im_unterpfad(app, login):
+    import re
+    c = login("chef")
+    for basis in ("http://localhost", "http://localhost/tsst"):
+        with c.session_transaction() as s:
+            sitzung = dict(s)
+        d = app.test_client()
+        with d.session_transaction(base_url=basis) as s:
+            s.update(sitzung)
+        html = d.get("/teilnehmer", base_url=basis).get_data(as_text=True)
+        assert re.findall(r'aria-current="page">([^<]+)<', html) == ["Alle Teilnehmer"], basis
+
+
+def test_rangliste_listet_fehlende_eintraege(login, db):
+    _, _, t1, _ = _kategorie(db)                           # löscht die Resultate der ersten zwei
+    html = login("chef").get(f"/rangliste/{t1['kategorie_id']}").get_data(as_text=True)
+    assert "2 Einträge fehlen" in html
+    assert f"<li>Nr. {t1['startnr']} " in html
+
+
+def test_rangliste_nur_fuer_chef_verlinkt(login, db):
+    k, _, _, _ = _kategorie(db)
+    assert "Rangliste ansehen" not in login("eingeber").get(f"/erfassung/{k['id']}").get_data(as_text=True)
+    assert "Rangliste ansehen" in login("chef").get(f"/erfassung/{k['id']}").get_data(as_text=True)
+
+
+def test_datum_schweizer_format(app):
+    f = app.jinja_env.filters["datum"]
+    assert f("2027-06-12") == "12.06.2027"
+    assert f(None) == "" and f("Juni") == "Juni"

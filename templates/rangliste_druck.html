@@ -72,7 +72,7 @@
       <table>
         <thead><tr>
           <th class="num">Rang</th>
-          <th>Verein</th>
+          <th>{{ 'Name' if d.eintraege and d.eintraege[0].nachname else 'Verein / Gruppe' }}</th>
           {% if d.hat_final %}<th>Final</th><th class="num">Vorlauf</th><th class="num">Finalzeit</th>{% endif %}
           {% if einzelwerte %}{% for p in d.positionen %}<th class="num">{{ p }}.</th>{% endfor %}{% endif %}
           <th class="num">{{ score_kopf }}{% if d.einheit %} ({{ d.einheit }}){% endif %}</th>
@@ -83,7 +83,7 @@
           {% if e.total is not none %}
           <tr>
             <td class="rang num">{{ e.rang }}.</td>
-            <td>{{ e.anzeige }}{% if e.verband %} <span style="color:#888">{{ e.verband }}</span>{% endif %}</td>
+            <td>{{ e.anzeige }}{% if e.verband %} <span style="color:#595959">{{ e.verband }}</span>{% endif %}</td>
             {% if d.hat_final %}<td style="color:#555">{{ e.runde }}</td><td class="num">{{ fmt_zeit(e.vorlauf) }}</td><td class="num">{{ fmt_zeit(e.final) }}</td>{% endif %}
             {% if einzelwerte %}{% for n in e.noten %}<td class="num">{{ '%.2f'|format(n) if n is not none else '' }}</td>{% endfor %}{% endif %}
             <td class="num"><strong>{{ fmt_zeit(e.total) if d.einheit=='s' else '%.2f'|format(e.total) }}</strong></td>

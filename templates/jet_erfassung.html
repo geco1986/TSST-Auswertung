@@ -7,8 +7,8 @@
     <p class="sub">Geräte: Note eingeben · Leichtathletik/Plausch: Messwert eingeben – die Note rechnet die
       {% if ist_superuser %}<a href="{{ url_for('jet_wertungstabelle') }}">Wertungstabelle</a>{% else %}Wertungstabelle{% endif %} aus.</p></div>
   <div class="spacer"></div>
-  {% if schnell %}<a class="btn" href="{{ url_for('jet_erfassung') }}">Nach Kategorie / Riege erfassen →</a>
-  {% else %}<a class="btn primary" href="{{ url_for('jet_schnellerfassung') }}">⚡ Schnellerfassung per Startnummer</a>{% endif %}
+  {% if schnell %}<a class="btn" href="{{ url_for('jet_erfassung') }}">Nach Kategorie / Riege erfassen</a>
+  {% else %}<a class="btn primary" href="{{ url_for('jet_schnellerfassung') }}">Schnellerfassung per Startnummer</a>{% endif %}
 </div>
 
 {% if schnell %}
@@ -63,7 +63,6 @@
     <div class="tiles">
       {% for u in uebersicht if u.k.geschlecht == g_ %}
         <a class="tile" href="{{ url_for('jet_erfassung', kat=u.k.id) }}">
-          <div class="ic">✎</div>
           <h3>{{ u.k.bezeichnung.split(',')[0] }}</h3>
           <p>{{ u.k.bezeichnung.split(',', 1)[1] }} · {{ u.mit }}/{{ u.tn }} erfasst</p>
           <div class="bar"><span style="width:{{ (u.mit / u.tn * 100) if u.tn else 0 }}%"></span></div>
@@ -79,7 +78,7 @@
   <div class="card empty"><p>Keine Teilnehmenden für diese Auswahl.</p></div>
 {% elif einzeln %}
 {% set z = zeilen[0] %}{% set t = z.t %}
-<form method="post" id="erf">
+<form method="post" id="erf" data-ungespeichert>
   <div class="card jet-einzel" data-tid="{{ t.id }}" data-kat="{{ z.kat }}">
     <div class="jet-einzel-kopf">
       <span class="rangnr jet-nr">Nr. {{ t.startnr }}</span>
@@ -123,15 +122,15 @@
   </div>
   <div class="savebar">
     <label style="margin:0;">Nächste Startnummer
-      <input type="number" name="weiter" id="weiter" style="width:110px;" placeholder="Nr."></label>
-    <button class="btn primary" type="submit">Speichern</button>
+      <input type="number" name="weiter" id="weiter" data-ohne-stand style="width:110px;" placeholder="Nr."></label>
+    <button class="btn primary" type="submit">Speichern</button><span class="note" data-stand role="status">Keine ungespeicherten Änderungen</span>
     <span class="note">Enter springt zur nächsten Disziplin, nach der letzten ins Feld „Nächste Startnummer“ –
       Enter dort speichert und lädt die nächste Person. Zeiten als 11.53 oder 1:05.20. Wert 0 = kein gültiger
       Versuch (Note 6). Leeres Feld = nicht geturnt.</span>
   </div>
 </form>
 {% else %}
-<form method="post" id="erf">
+<form method="post" id="erf" data-ungespeichert>
   <div class="table-wrap erfassung jet-grid">
     <table>
       <thead>
@@ -155,7 +154,7 @@
         <tr data-tid="{{ t.id }}" data-kat="{{ z.kat }}">
           <td class="num startnr">{{ t.startnr }}</td>
           <td><a href="{{ url_for('jet_schnellerfassung', nr=t.startnr) }}" title="Einzeln erfassen (Disziplinen untereinander)"><strong>{{ t.nachname }}</strong> {{ t.vorname }}</a>
-            <div class="muted" style="font-size:12px;">{{ t.jahrgang or '' }} · {{ t.verein_zusatz or '' }} {{ t.verein_name or '' }}</div></td>
+            <div class="muted" style="font-size:15px;">{{ t.jahrgang or '' }} · {{ t.verein_zusatz or '' }} {{ t.verein_name or '' }}</div></td>
           <td><span class="pill">{{ z.kat }}</span></td>
           {% for a in spalten %}
             {% set c = z.zellen[a] %}
@@ -184,7 +183,7 @@
     </table>
   </div>
   <div class="savebar">
-    <button class="btn primary" type="submit">Resultate speichern</button>
+    <button class="btn primary" type="submit">Resultate speichern</button><span class="note" data-stand role="status">Keine ungespeicherten Änderungen</span>
     <span class="note">Enter springt zur nächsten Person in derselben Disziplin. Klick auf einen Namen zeigt
       die Disziplinen untereinander. Zeiten als 11.53 oder 1:05.20. Wert 0 = kein gültiger Versuch (Note 6).
       Leeres Feld = nicht geturnt.</span>
@@ -305,10 +304,6 @@ document.querySelectorAll('#erf [data-tid]').forEach(tr => {
     });
   });
 });
-let geaendert = false;
-document.getElementById('erf').addEventListener('input', () => { geaendert = true; });
-document.getElementById('erf').addEventListener('submit', () => { geaendert = false; });
-window.addEventListener('beforeunload', e => { if(geaendert){ e.preventDefault(); e.returnValue = ''; } });
 const erstes = [...document.querySelectorAll('.note-in')].find(i => !i.value) || document.querySelector('.note-in');
 if(EINZELN && {{ (request.args.get('gespeichert') == '1')|tojson }}) document.getElementById('weiter').focus();
 else if(erstes) erstes.focus();

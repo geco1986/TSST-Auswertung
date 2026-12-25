@@ -4,7 +4,7 @@
 <span class="druck-knoepfe">
   {%- if pdf %}
   <button type="button" class="btn {{ 'sm' if klein }}" title="Vorschau anzeigen"
-          data-vorschau="{{ url_for('liste_ausgabe', name=name, fmt='pdf', **args) }}">👁 Vorschau</button>
+          data-vorschau="{{ url_for('liste_ausgabe', name=name, fmt='pdf', **args) }}">Vorschau</button>
   <a class="btn {{ 'sm' if klein }} primary" title="PDF herunterladen"
      href="{{ url_for('liste_ausgabe', name=name, fmt='pdf', download=1, **args) }}">PDF</a>
   {%- endif %}

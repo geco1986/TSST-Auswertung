@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-head"><div><h1>Wettkämpfe</h1><p class="sub">Anlässe verwalten und aktiven Wettkampf wählen</p></div></div>
 
-<div class="grid-2" style="align-items:start; grid-template-columns: 1.4fr 1fr;">
+<div class="grid-2 liste-form">
   <div class="table-wrap">
     <table>
       <thead><tr><th>Name</th><th>Ort</th><th>Datum</th><th>Status</th><th></th></tr></thead>
@@ -12,7 +12,7 @@
         <tr>
           <td><strong>{{ w.name }}</strong></td>
           <td>{{ w.ort or '—' }}</td>
-          <td class="mono">{{ w.datum or '—' }}</td>
+          <td class="mono">{{ w.datum|datum or '—' }}</td>
           <td>{% if w.aktiv %}<span class="kranz">● aktiv</span>{% else %}<span class="pill">inaktiv</span>{% endif %}</td>
           <td class="right btn-row" style="justify-content:flex-end;">
             {% if ist_superuser %}

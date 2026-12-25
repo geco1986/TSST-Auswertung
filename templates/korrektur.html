@@ -31,7 +31,7 @@
                  value="{{ t.rang_manuell if t.rang_manuell is not none else '' }}" placeholder="–"></td>
           <td>
             <select name="status_{{ t.id }}" style="width:130px">
-              <option value="">— gewertet —</option>
+              <option value="">gewertet</option>
               {% for key,label in status_labels.items() %}<option value="{{ key }}" {{ 'selected' if t.status==key }}>{{ label }}</option>{% endfor %}
             </select>
           </td>

@@ -19,7 +19,7 @@
 <div class="grid-2" style="align-items:start;">
   <div class="card">
     <h3 style="margin-top:0;">Reihenfolge &amp; Auswahl</h3>
-    <p class="muted" style="font-size:13px;margin:0 0 10px;">Mit ▲▼ verschieben, ganze Sparten mit den Pfeilen in der Spartenzeile.
+    <p class="muted" style="font-size:15px;margin:0 0 10px;">Mit ▲▼ verschieben, ganze Sparten mit den Pfeilen in der Spartenzeile.
       Die Reihenfolge gilt <strong>überall in der App</strong>; das Häkchen bestimmt, was in die Gesamt-Rangliste kommt.</p>
     <form method="post" id="ordnung-form">
       <input type="hidden" name="aktion" value="reihenfolge">
@@ -82,10 +82,10 @@
 
     <div class="card" style="margin-bottom:16px;">
       <h3 style="margin-top:0;">Zusatzblatt einfügen (PDF)</h3>
-      <p class="muted" style="font-size:13px;margin:0 0 8px;">Deckblatt, Sponsoren, Fundbüro, Werbung … – mehrseitige PDFs werden komplett eingefügt.</p>
+      <p class="muted" style="font-size:15px;margin:0 0 8px;">Deckblatt, Sponsoren, Fundbüro, Werbung … – mehrseitige PDFs werden komplett eingefügt.</p>
       <form method="post" enctype="multipart/form-data" class="stack" style="max-width:none;">
         <input type="hidden" name="aktion" value="hochladen">
-        <input type="file" name="datei" accept="application/pdf,.pdf" required>
+        <input type="file" name="datei" aria-label="PDF-Zusatzblatt" accept="application/pdf,.pdf" required>
         <input type="text" name="titel" placeholder="Titel (z. B. Deckblatt, Sponsoren)">
         <label>Einfügen</label>
         <select name="position">

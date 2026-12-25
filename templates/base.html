@@ -5,87 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Übersicht{% endblock %} · STARK</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='stark-mark.svg') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ VERSION }}">
 </head>
 <body class="{{ 'anlass-' ~ anlass_art if anlass_art }}">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 1.500 5 4 5M16 6h4c0 3-1.500 5-4 5M12 14v5M8 20h8"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h12l-2 4 2 4H5"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol></svg>
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
 {% if aktueller_user %}
 <div class="layout">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="logo"><img class="mark-img" src="{{ url_for('static', filename='stark-mark.svg') }}" alt=""> STARK</div>
-      <small>Stafetten- und Turntag-Auswertung</small>
-    </div>
-    <nav class="nav">
-      {% set p = request.path %}
-      {% macro navlink(endpoint, icon, label, match=None) -%}
-        {% set href = url_for(endpoint) %}
-        <a href="{{ href }}" class="{{ 'active' if (p == href or (match and p.startswith(match))) }}">
-          <span class="ic">{{ icon }}</span> {{ label }}
-        </a>
-      {%- endmacro %}
-
-      {{ navlink('dashboard', '▦', 'Übersicht') }}
-
-      <div class="group">Erfassung{% if anlass_art %} · {{ ANLAESSE[anlass_art] }}{% endif %}</div>
-      {% if anlass_art == 'jet' %}
-      {{ navlink('jet_schnellerfassung', '⚡', 'Schnellerfassung') }}
-      {{ navlink('teilnehmer', '☰', 'Teilnehmer', '/teilnehmer') }}
-      {{ navlink('mutation', '⇌', 'Mutation') }}
-      {{ navlink('jet_erfassung', '✎', 'Nach Kategorie / Riege', '/jet/erfassung') }}
-      {% else %}
-      {{ navlink('schnellerfassung', '⚡', 'Schnellerfassung') }}
-      {{ navlink('teilnehmer', '☰', 'Teilnehmer', '/teilnehmer') }}
-      {{ navlink('mutation', '⇌', 'Mutation') }}
-      {{ navlink('erfassung_index', '✎', 'Nach Disziplin', '/erfassung') }}
-      {% if anlass_art == 'jtsst' %}{{ navlink('seilziehen_index', '⇹', 'Seilziehen', '/seilziehen') }}{% endif %}
-      {% endif %}
-      {{ navlink('erfassungskontrolle', '◱', 'Erfassungskontrolle') }}
-      {{ navlink('kontrollblatt', '✓', 'Kontrollblatt') }}
-
+  <aside class="sidebar" id="menue">
+    <a class="brand" href="{{ url_for('dashboard') }}"><img src="{{ url_for('static', filename='stark-mark.svg') }}" alt="" width="36" height="36"><span>STARK</span></a>
+    {% set p = request.script_root ~ request.path %}{# url_for enthält den Unterpfad, z. B. /tsst #}
+    {% macro ic(n) %}<svg class="i" aria-hidden="true"><use href="#i-{{ n }}"/></svg>{% endmacro %}
+    {% macro l(endpoint, label) -%}{% set href = url_for(endpoint) %}{% set an = p == href or p.startswith(href ~ '/') %}
+      <a href="{{ href }}"{% if an %} class="active" aria-current="page"{% endif %}>{{ label }}</a>{%- endmacro %}
+    {% macro gruppe(titel, icon, seiten) %}{% set ns = namespace(auf=false) %}{% for x in seiten %}{% if p == url_for(x) or p.startswith(url_for(x) ~ '/') %}{% set ns.auf = true %}{% endif %}{% endfor %}
+      <details class="navgr" {{ 'open' if ns.auf }}><summary>{{ ic(icon) }}{{ titel }}</summary>{{ caller() }}</details>{% endmacro %}
+    <nav class="nav" aria-label="Hauptmenü">
+      <a class="top{{ ' active' if p == url_for('dashboard') }}"{{ ' aria-current=page' if p == url_for('dashboard') }} href="{{ url_for('dashboard') }}">{{ ic('home') }}Übersicht</a>
+      <details class="navgr" open><summary>{{ ic('edit') }}Erfassen</summary>
+        {% if anlass_art == 'jet' %}{{ l('jet_schnellerfassung', 'Per Startnummer') }}{{ l('jet_erfassung', 'Nach Kategorie / Riege') }}
+        {% else %}{{ l('schnellerfassung', 'Per Startnummer') }}{{ l('erfassung_index', 'Nach Disziplin') }}
+        {% if anlass_art == 'jtsst' %}{{ l('seilziehen_index', 'Seilziehen') }}{% endif %}{% endif %}
+        {{ l('kontrollblatt', 'Kontrollblatt') }}{{ l('erfassungskontrolle', 'Erfassungskontrolle') }}</details>
+      {% call gruppe('Teilnehmer', 'list', ['teilnehmer', 'mutation', 'vereine']) %}{{ l('teilnehmer', 'Alle Teilnehmer') }}{{ l('mutation', 'Mutation') }}{% if ist_chef %}{{ l('vereine', 'Vereine') }}{% endif %}{% endcall %}
       {% if ist_chef %}
-      <div class="group">Auswertung</div>
-      {{ navlink('rangliste_index', '★', 'Ranglisten', '/rangliste') }}
-      {{ navlink('kranzliste', '❦', 'Kranzliste') }}
-      {{ navlink('top_leistungen', '⚑', 'Top-Leistungen') }}
-      {{ navlink('aenderungen', '⟳', 'Änderungs-Log') }}
-      {{ navlink('vereinsblatt', '▤', 'Vereinsblatt') }}
-
-      {% if anlass_art == 'jet' %}
-      <div class="group">JET</div>
-      {% if ist_superuser %}{{ navlink('jet_wertungstabelle', '▦', 'Wertungsformeln', '/jet/wertungstabelle') }}{% endif %}
-      {% if ist_superuser %}{{ navlink('jet_import', '⇩', 'Anmeldungen importieren', '/jet/import') }}{% endif %}
-      {% else %}
-      <div class="group">Stafetten</div>
-      {{ navlink('stafetten_index', '⇄', 'Selektion & Bahnen', '/stafetten') }}
-      {{ navlink('vorjahr_ansicht', '↺', 'Vorjahr (Setzung)') }}
-      {% endif %}
-
-      <div class="group">Listen</div>
-      {{ navlink('listen', '▤', 'Listen & Statistik') }}
-      {{ navlink('einsatzplan', '◷', 'Einsatzplan') }}
-      {{ navlink('notenblaetter', '▦', 'Notenblätter/Startlisten') }}
-      {{ navlink('zeitplan', '☷', 'Zeitplan (Import)') }}
-
-      <div class="group">Konfiguration</div>
-      {{ navlink('einstellungen', '⚙', 'Einstellungen', '/einstellungen') }}
-      {{ navlink('kategorien', '▥', 'Kategorien', '/kategorien') }}
-      {{ navlink('disziplinen', '◈', 'Disziplinen') }}
-      {{ navlink('vereine', '⬢', 'Vereine') }}
+      {% call gruppe('Auswerten', 'trophy', ['rangliste_index', 'kranzliste', 'top_leistungen', 'aenderungen', 'vereinsblatt']) %}{{ l('rangliste_index', 'Ranglisten') }}{{ l('kranzliste', 'Kranzliste') }}{{ l('top_leistungen', 'Top-Leistungen') }}{{ l('vereinsblatt', 'Vereinsblatt') }}{{ l('aenderungen', 'Änderungs-Log') }}{% endcall %}
+      {% if anlass_art != 'jet' %}{% call gruppe('Stafetten', 'flag', ['stafetten_index', 'vorjahr_ansicht']) %}{{ l('stafetten_index', 'Selektion & Bahnen') }}{{ l('vorjahr_ansicht', 'Vorjahr (Setzung)') }}{% endcall %}{% endif %}
+      {% call gruppe('Drucken & Planen', 'print', ['listen', 'einsatzplan', 'notenblaetter', 'zeitplan']) %}{{ l('listen', 'Listen & Statistik') }}{{ l('einsatzplan', 'Einsatzplan') }}{{ l('notenblaetter', 'Notenblätter / Startlisten') }}{{ l('zeitplan', 'Zeitplan (Import)') }}{% endcall %}
+      {% call gruppe('Einrichten', 'gear', ['einstellungen', 'kategorien', 'disziplinen', 'jet_wertungstabelle', 'jet_import']) %}{{ l('einstellungen', 'Einstellungen') }}{{ l('kategorien', 'Kategorien') }}{{ l('disziplinen', 'Disziplinen') }}{% if anlass_art == 'jet' and ist_superuser %}{{ l('jet_wertungstabelle', 'Wertungsformeln') }}{{ l('jet_import', 'Anmeldungen importieren') }}{% endif %}{% endcall %}
       {% endif %}
     </nav>
-    <div class="foot">
-      angemeldet als <strong>{{ aktueller_user }}</strong>
-      <span class="pill" style="font-size:11px;">{{ ROLLEN.get(aktuelle_rolle, 'Eingeber') }}</span><br>
-      <a href="{{ url_for('logout') }}">Abmelden</a>
-      <div class="version">Version {{ VERSION }}</div>
-    </div>
+    <div class="foot"><strong>{{ session.kennung or aktueller_user }}</strong> · {{ ROLLEN.get(aktuelle_rolle, 'Eingeber') }}<br><a href="{{ url_for('logout') }}">Abmelden</a> <span class="version">Version {{ VERSION }}</span></div>
   </aside>
 
   <div class="main">
-    <div class="topbar">
+    <header class="topbar">
+      <button type="button" class="menue-knopf" aria-expanded="false" aria-controls="menue"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg>Menü</button>
       {% if aktueller_wettkampf %}
         <div class="wk">{{ aktueller_wettkampf['name'] }}
-          <span class="meta">{{ aktueller_wettkampf['ort'] }}{% if aktueller_wettkampf['datum'] %} · {{ aktueller_wettkampf['datum'] }}{% endif %}</span>
+          <span class="meta">{{ aktueller_wettkampf['ort'] }}{% if aktueller_wettkampf['datum'] %}, {{ aktueller_wettkampf['datum']|datum }}{% endif %}</span>
         </div>
       {% else %}
         <div class="wk muted">Kein Wettkampf aktiv</div>
@@ -106,22 +64,18 @@
           {% endif %}
         {% endfor %}
       </div>
-    </div>
+    </header>
 
-    <div class="content">
-      {% if anlass_art %}
-        <div class="anlass-band"><strong>{{ ANLAESSE[anlass_art] }}</strong>
-          <span>{{ ANLASS_TITEL[anlass_art] }} – alle Eingaben und Listen dieser Seite gehören zu diesem Anlass.</span></div>
-      {% endif %}
+    <main class="content" id="inhalt">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
           <div class="flashes">
-            {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+            {% for cat, msg in messages %}<div class="flash {{ cat }}" role="{{ 'alert' if cat == 'error' else 'status' }}">{{ msg }}</div>{% endfor %}
           </div>
         {% endif %}
       {% endwith %}
       {% block content %}{% endblock %}
-    </div>
+    </main>
   </div>
 </div>
 {% else %}
@@ -133,10 +87,11 @@
     <span class="spacer"></span>
     <a class="btn sm primary" id="vorschau-pdf" href="#">PDF herunterladen</a>
     <a class="btn sm" id="vorschau-tab" href="#" target="_blank">In neuem Tab öffnen</a>
-    <button type="button" class="btn sm" onclick="vorschauZu()">✕ Schliessen</button>
+    <button type="button" class="btn sm" onclick="vorschauZu()">Schliessen</button>
   </div>
   <iframe id="vorschau-rahmen" title="Vorschau"></iframe>
 </div>
+<script src="{{ url_for('static', filename='app.js') }}?v={{ VERSION }}"></script>
 <script>
 // Vorschau-Fenster für PDFs (Knöpfe mit data-vorschau="URL")
 document.addEventListener('click', function(ev){
@@ -164,15 +119,16 @@ document.querySelectorAll('table.sortable').forEach(function(tbl){
   var ths = tbl.tHead ? tbl.tHead.rows[0].cells : [];
   Array.prototype.forEach.call(ths, function(th, idx){
     if(th.classList.contains('no-sort')) return;
-    th.style.cursor='pointer'; th.title='Sortieren';
-    var arrow=document.createElement('span'); arrow.style.opacity='0.4'; arrow.style.fontSize='11px';
+    th.style.cursor='pointer'; if(!th.title) th.title='Sortieren'; th.tabIndex=0;
+    th.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } });
+    var arrow=document.createElement('span'); arrow.setAttribute('aria-hidden','true'); arrow.className='pfeil';
     arrow.textContent=' ↕'; th.appendChild(arrow);
     th.addEventListener('click', function(){
       var body=tbl.tBodies[0]; if(!body) return;
       var rows=Array.prototype.slice.call(body.rows).filter(r=>r.cells.length>idx);
       var asc = th.getAttribute('data-dir')!=='asc';
-      Array.prototype.forEach.call(ths, function(o){ o.setAttribute('data-dir',''); var a=o.querySelector('span'); if(a)a.textContent=' ↕'; });
-      th.setAttribute('data-dir', asc?'asc':'desc'); arrow.textContent = asc?' ↑':' ↓';
+      Array.prototype.forEach.call(ths, function(o){ o.setAttribute('data-dir',''); o.removeAttribute('aria-sort'); var a=o.querySelector('.pfeil'); if(a)a.textContent=' ↕'; });
+      th.setAttribute('data-dir', asc?'asc':'desc'); th.setAttribute('aria-sort', asc?'ascending':'descending'); arrow.textContent = asc?' ↑':' ↓';
       rows.sort(function(a,b){
         var ca=a.cells[idx], cb=b.cells[idx];
         var dsa=ca.getAttribute('data-sort'), dsb=cb.getAttribute('data-sort');

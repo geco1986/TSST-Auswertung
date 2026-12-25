@@ -10,7 +10,7 @@
       {% if richtung == 'tief' %} · tiefer = besser{% else %} · höher = besser{% endif %}
     </p></div>
   <div class="spacer"></div>
-  <a class="btn" href="{{ url_for('rangliste', kid=kat.id) }}">Rangliste ansehen →</a>
+  {% if ist_chef %}<a class="btn" href="{{ url_for('rangliste', kid=kat.id) }}">Rangliste ansehen</a>{% endif %}
 </div>
 
 {% if not teilnehmende %}
@@ -20,11 +20,11 @@
   </div>
 {% else %}
 {% if gesperrt %}<div class="flash error">{{ gesperrt }}</div>{% endif %}
-<form method="post" id="erf">
+<form method="post" id="erf" data-ungespeichert>
   <div class="table-wrap erfassung">
-    <table id="grid">
+    <table id="grid" class="raster">
       <thead><tr>
-        <th class="num">Start</th><th>Gruppe</th>
+        <th class="num">Nr.</th><th>Name</th>
         {% for d in diszs %}
           <th class="num" title="{{ d.bezeichnung }}">
             {% if anzahl_werte == 1 %}{{ disz_bez }}{% if einheit %} ({{ einheit }}){% endif %}
@@ -40,15 +40,15 @@
           <td>
             {% if t.nachname or t.vorname %}
               <strong>{{ t.nachname }}</strong>{% if t.vorname %}, {{ t.vorname }}{% endif %}
-              <div class="muted" style="font-size:12px;">{{ t.verein_name or '' }}</div>
+              <div class="muted" style="font-size:15px;">{{ t.verein_name or '' }}</div>
             {% else %}
               <strong>{{ t.verein_name or '—' }}</strong>{% if t.verein_zusatz %} {{ t.verein_zusatz }}{% endif %}
               {% if t.gruppennr %}<span class="pill">Gr. {{ t.gruppennr }}</span>{% endif %}
             {% endif %}
           </td>
           {% for p in positionen %}
-            <td class="num">
-              <input type="text" inputmode="decimal" class="note-in"
+            <td class="num" data-titel="{{ loop.index }}">
+              <input type="text" inputmode="decimal" class="note-in" aria-label="Wert {{ loop.index }}, Startnummer {{ t.startnr }}" autocomplete="off"
                 name="note_{{ t.id }}_{{ p }}"
                 value="{{ werte[(t.id,p)] if (t.id,p) in werte else '' }}"
                 data-tid="{{ t.id }}" data-col="{{ loop.index0 }}"{{ ' disabled' if gesperrt }}>
@@ -64,9 +64,9 @@
 
   <div class="savebar">
     <button class="btn primary" type="submit"{{ ' disabled' if gesperrt }}>Resultate speichern</button>
-    <span class="note">
+    <span class="note" data-stand role="status">Keine ungespeicherten Änderungen</span><span class="note tipp">
       {% if anzahl_werte and anzahl_werte > 1 %}Pro Gruppe {{ anzahl_werte }} Einzelleistungen{% if einheit %} in {{ einheit }}{% endif %}. {% endif %}
-      Tipp: mit <strong>Enter</strong> zur nächsten Gruppe in derselben Spalte springen.</span>
+      Tipp: mit <strong>Enter</strong> zur nächsten Zeile in derselben Spalte springen.</span>
   </div>
 </form>
 
